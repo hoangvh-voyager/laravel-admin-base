@@ -4,14 +4,14 @@ Bộ khung admin dùng làm điểm xuất phát cho các dự án Laravel mới
 
 ## Stack
 
-| Phần | Dùng gì |
-|---|---|
-| Backend | Laravel 13 (PHP 8.3+) |
-| Frontend | React 19 + Inertia 3 + TypeScript, Tailwind CSS 4, shadcn/ui |
-| Đăng nhập | Laravel Fortify: đăng nhập, quên mật khẩu, xác thực email, 2FA, passkey |
-| Phân quyền | spatie/laravel-permission 8 + Policy của Laravel |
-| Route ở frontend | Laravel Wayfinder (gọi route/controller có kiểu, không gõ URL tay) |
-| Font | Be Vietnam Pro (tự host qua npm, hiển thị tiếng Việt chuẩn) |
+| Phần             | Dùng gì                                                                 |
+| ---------------- | ----------------------------------------------------------------------- |
+| Backend          | Laravel 13 (PHP 8.3+)                                                   |
+| Frontend         | React 19 + Inertia 3 + TypeScript, Tailwind CSS 4, shadcn/ui            |
+| Đăng nhập        | Laravel Fortify: đăng nhập, quên mật khẩu, xác thực email, 2FA, passkey |
+| Phân quyền       | spatie/laravel-permission 8 + Policy của Laravel                        |
+| Route ở frontend | Laravel Wayfinder (gọi route/controller có kiểu, không gõ URL tay)      |
+| Font             | Be Vietnam Pro (tự host qua npm, hiển thị tiếng Việt chuẩn)             |
 
 Khung gốc là starter kit React chính thức của Laravel 13, đã thêm phần admin bên dưới.
 
@@ -20,9 +20,9 @@ Khung gốc là starter kit React chính thức của Laravel 13, đã thêm ph�
 - **Đăng nhập** với form 2 cột: form bên trái, bản xem trước giao diện admin bên phải. Có “ghi nhớ đăng nhập”, quên mật khẩu, passkey, 2FA.
 - **Đăng ký công khai tắt mặc định** (admin tạo tài khoản ở trang Users). Bật lại bằng `ADMIN_REGISTRATION=true`.
 - **3 role hệ thống**:
-  - `super-admin`: qua mọi kiểm tra (`Gate::before`), quản lý cả role và các admin khác.
-  - `admin`: xem, tạo, sửa, xóa users; xem role nhưng không sửa.
-  - `user`: chỉ đăng nhập và dùng app, không vào trang admin.
+    - `super-admin`: qua mọi kiểm tra (`Gate::before`), quản lý cả role và các admin khác.
+    - `admin`: xem, tạo, sửa, xóa users; xem role nhưng không sửa.
+    - `user`: chỉ đăng nhập và dùng app, không vào trang admin.
 - **Users CRUD**: tìm theo tên/email, lọc theo role, sắp xếp, phân trang, thêm/sửa/xóa, gán nhiều role, đánh dấu email đã xác thực.
 - **Roles & permissions**: tạo role mới, tick permission theo module, xóa role tự tạo.
 - **Dashboard**: số users, users mới 7 ngày, email chưa xác thực, users mới nhất.
@@ -68,27 +68,27 @@ php artisan optimize
 
 ## Biến môi trường
 
-| Biến | Mặc định | Ý nghĩa |
-|---|---|---|
-| `ADMIN_REGISTRATION` | `false` | Bật trang đăng ký công khai |
-| `ADMIN_DEFAULT_ROLE` | `user` | Role gán cho người tự đăng ký |
+| Biến                                          | Mặc định                                   | Ý nghĩa                            |
+| --------------------------------------------- | ------------------------------------------ | ---------------------------------- |
+| `ADMIN_REGISTRATION`                          | `false`                                    | Bật trang đăng ký công khai        |
+| `ADMIN_DEFAULT_ROLE`                          | `user`                                     | Role gán cho người tự đăng ký      |
 | `ADMIN_NAME`, `ADMIN_EMAIL`, `ADMIN_PASSWORD` | Super Admin / admin@example.com / password | Super admin đầu tiên do seeder tạo |
 
 ## Thêm một module mới (ví dụ Posts)
 
 1. Khai báo permission trong `app/Support/Authorization.php`:
 
-   ```php
-   'posts' => ['posts.view', 'posts.create', 'posts.update', 'posts.delete'],
-   ```
+    ```php
+    'posts' => ['posts.view', 'posts.create', 'posts.update', 'posts.delete'],
+    ```
 
-   và thêm vào `DEFAULT_ROLE_PERMISSIONS` nếu role `admin` cần có sẵn.
+    và thêm vào `DEFAULT_ROLE_PERMISSIONS` nếu role `admin` cần có sẵn.
 
 2. Đồng bộ vào database (chạy lại bao nhiêu lần cũng được):
 
-   ```bash
-   php artisan db:seed --class=RolesAndPermissionsSeeder
-   ```
+    ```bash
+    php artisan db:seed --class=RolesAndPermissionsSeeder
+    ```
 
 3. Tạo `PostPolicy` kiểm tra `$actor->can('posts.view')`..., controller dùng `Gate::authorize(...)`. Xem mẫu ở `app/Policies/UserPolicy.php` và `app/Http/Controllers/Admin/UserController.php`.
 
@@ -100,7 +100,9 @@ php artisan optimize
 
 ```tsx
 const { can, hasRole } = useCan();
-{can('posts.create') && <Button>Add post</Button>}
+{
+    can('posts.create') && <Button>Add post</Button>;
+}
 ```
 
 ## Đổi giao diện cho từng dự án
