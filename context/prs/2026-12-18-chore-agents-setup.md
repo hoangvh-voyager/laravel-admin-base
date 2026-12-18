@@ -1,8 +1,8 @@
 # AGENTS.md, thư mục .claude và context cho mỗi PR
 
 - **Nhánh**: `chore/agents-setup`
-- **PR**: <link khi đã mở>
-- **Trạng thái**: đang làm
+- **PR**: https://github.com/hoangvh-voyager/laravel-admin-base/pull/3
+- **Trạng thái**: đã merge
 
 ## Mục tiêu
 
