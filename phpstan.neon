@@ -9,5 +9,9 @@ parameters:
         - config/
         - database/
         - routes/
+        - modules/
+
+    excludePaths:
+        - modules/*/Tests/*
 
     level: 7

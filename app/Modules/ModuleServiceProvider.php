@@ -1,0 +1,45 @@
+<?php
+
+namespace App\Modules;
+
+use Illuminate\Support\Facades\Gate;
+use Illuminate\Support\ServiceProvider;
+
+/**
+ * Base class for a module's own service provider. It only runs while the
+ * module is switched on.
+ *
+ * Fill in $singletons to bind repository contracts to their classes and
+ * $policies to register policies; migrations in database/migrations are
+ * loaded for you.
+ */
+abstract class ModuleServiceProvider extends ServiceProvider
+{
+    /**
+     * The module's name, as in its module.json.
+     */
+    protected string $module;
+
+    /**
+     * Contracts and the classes that implement them, bound as singletons.
+     *
+     * @var array<class-string, class-string>
+     */
+    public array $singletons = [];
+
+    /**
+     * @var array<class-string, class-string>
+     */
+    protected array $policies = [];
+
+    public function boot(): void
+    {
+        $module = $this->app->make(ModuleManager::class)->find($this->module);
+
+        $this->loadMigrationsFrom($module->path('database/migrations'));
+
+        foreach ($this->policies as $model => $policy) {
+            Gate::policy($model, $policy);
+        }
+    }
+}

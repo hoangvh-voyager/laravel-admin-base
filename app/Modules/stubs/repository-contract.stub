@@ -1,0 +1,18 @@
+<?php
+
+namespace Modules\{{ module }}\Repositories\Contracts;
+
+use App\Core\Repositories\Contracts\Repository;
+use Illuminate\Contracts\Pagination\LengthAwarePaginator;
+use Modules\{{ module }}\Models\{{ model }};
+
+/**
+ * @extends Repository<{{ model }}>
+ */
+interface {{ model }}Repository extends Repository
+{
+    /**
+     * @return LengthAwarePaginator<int, {{ model }}>
+     */
+    public function paginate(int $perPage): LengthAwarePaginator;
+}

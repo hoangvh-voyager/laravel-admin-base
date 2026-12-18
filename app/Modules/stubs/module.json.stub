@@ -1,0 +1,23 @@
+{
+    "name": "{{ module }}",
+    "description": "Describe what {{ module }} does in one sentence.",
+    "priority": 100,
+    "enabled": false,
+    "providers": ["Modules\\{{ module }}\\Providers\\{{ module }}ServiceProvider"],
+    "requires": [],
+    "permissions": {
+        "{{ slug }}": ["{{ slug }}.view", "{{ slug }}.create", "{{ slug }}.update", "{{ slug }}.delete"]
+    },
+    "role_permissions": {
+        "admin": ["{{ slug }}.view", "{{ slug }}.create", "{{ slug }}.update", "{{ slug }}.delete"]
+    },
+    "navigation": [
+        {
+            "title": "{{ title }}",
+            "route": "admin.{{ slug }}.index",
+            "icon": "box",
+            "permission": "{{ slug }}.view",
+            "group": "{{ title }}"
+        }
+    ]
+}

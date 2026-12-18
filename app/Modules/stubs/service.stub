@@ -1,0 +1,32 @@
+<?php
+
+namespace Modules\{{ module }}\Services;
+
+use Illuminate\Contracts\Pagination\LengthAwarePaginator;
+use Modules\{{ module }}\Models\{{ model }};
+use Modules\{{ module }}\Repositories\Contracts\{{ model }}Repository;
+
+/**
+ * Business rules for {{ module }}. Controllers call this class, and it
+ * reaches the database only through the repository.
+ */
+class {{ model }}Service
+{
+    public function __construct(private readonly {{ model }}Repository $repository) {}
+
+    /**
+     * @return LengthAwarePaginator<int, {{ model }}>
+     */
+    public function list(int $perPage): LengthAwarePaginator
+    {
+        return $this->repository->paginate($perPage);
+    }
+
+    /**
+     * @param  array{name: string}  $data
+     */
+    public function create(array $data): {{ model }}
+    {
+        return $this->repository->create($data);
+    }
+}

@@ -1,0 +1,23 @@
+{
+    "name": "Roles",
+    "description": "Create roles and choose which permissions each one has.",
+    "priority": 20,
+    "enabled": true,
+    "providers": ["Modules\\Roles\\Providers\\RolesServiceProvider"],
+    "requires": [],
+    "permissions": {
+        "roles": ["roles.view", "roles.create", "roles.update", "roles.delete"]
+    },
+    "role_permissions": {
+        "admin": ["roles.view"]
+    },
+    "navigation": [
+        {
+            "title": "Roles & permissions",
+            "route": "admin.roles.index",
+            "icon": "shield-check",
+            "permission": "roles.view",
+            "group": "Administration"
+        }
+    ]
+}

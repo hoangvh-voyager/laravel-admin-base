@@ -2,11 +2,11 @@
 
 namespace App\Support;
 
+use App\Modules\ModuleManager;
+
 /**
- * Single source of truth for roles and permissions.
- *
- * Add a new module by adding its permissions to PERMISSIONS, then run
- * `php artisan db:seed --class=RolesAndPermissionsSeeder` to sync them.
+ * The roles every app has. Permissions belong to modules: each module
+ * lists its own in module.json, and only switched-on modules count.
  */
 final class Authorization
 {
@@ -25,34 +25,35 @@ final class Authorization
     public const SYSTEM_ROLES = [self::SUPER_ADMIN, self::ADMIN, self::USER];
 
     /**
-     * Permissions grouped by module.
+     * Permissions of the enabled modules, grouped by module.
      *
-     * @var array<string, list<string>>
+     * @return array<string, list<string>>
      */
-    public const PERMISSIONS = [
-        'users' => ['users.view', 'users.create', 'users.update', 'users.delete'],
-        'roles' => ['roles.view', 'roles.create', 'roles.update', 'roles.delete'],
-    ];
-
-    /**
-     * Default permissions for each system role. The super admin gets
-     * everything through Gate::before, so it needs no list here.
-     *
-     * @var array<string, list<string>>
-     */
-    public const DEFAULT_ROLE_PERMISSIONS = [
-        self::ADMIN => [
-            'users.view', 'users.create', 'users.update', 'users.delete',
-            'roles.view',
-        ],
-        self::USER => [],
-    ];
+    public static function permissionGroups(): array
+    {
+        return app(ModuleManager::class)->permissionGroups();
+    }
 
     /**
      * @return list<string>
      */
     public static function allPermissions(): array
     {
-        return array_merge(...array_values(self::PERMISSIONS));
+        return app(ModuleManager::class)->allPermissions();
+    }
+
+    /**
+     * Default permissions for each system role, collected from the enabled
+     * modules. The super admin gets everything through Gate::before.
+     *
+     * @return array<string, list<string>>
+     */
+    public static function defaultRolePermissions(): array
+    {
+        return [
+            self::ADMIN => [],
+            self::USER => [],
+            ...app(ModuleManager::class)->rolePermissions(),
+        ];
     }
 }

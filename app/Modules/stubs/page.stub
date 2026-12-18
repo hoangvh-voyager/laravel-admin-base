@@ -1,0 +1,46 @@
+import { Head } from '@inertiajs/react';
+import PageHeader from '@/components/admin/page-header';
+import Pagination from '@/components/admin/pagination';
+import type { Paginated } from '@/types';
+
+type Item = {
+    id: number;
+    name: string;
+    created_at: string | null;
+};
+
+export default function {{ model }}Index({ items }: { items: Paginated<Item> }) {
+    return (
+        <>
+            <Head title="{{ title }}" />
+
+            <div className="flex flex-col gap-6 p-4 md:p-6">
+                <PageHeader
+                    title="{{ title }}"
+                    description="This page comes from the {{ module }} module. Edit it in modules/{{ module }}/resources/js/pages."
+                />
+
+                <div className="overflow-hidden rounded-xl border bg-card">
+                    {items.data.length === 0 ? (
+                        <p className="p-6 text-sm text-muted-foreground">
+                            Nothing here yet.
+                        </p>
+                    ) : (
+                        <ul className="divide-y">
+                            {items.data.map((item) => (
+                                <li key={item.id} className="px-4 py-3 text-sm">
+                                    {item.name}
+                                </li>
+                            ))}
+                        </ul>
+                    )}
+                    <Pagination page={items} noun="items" />
+                </div>
+            </div>
+        </>
+    );
+}
+
+{{ model }}Index.layout = {
+    breadcrumbs: [{ title: '{{ title }}', href: '/admin/{{ slug }}' }],
+};

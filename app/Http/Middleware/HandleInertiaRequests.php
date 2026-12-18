@@ -2,6 +2,7 @@
 
 namespace App\Http\Middleware;
 
+use App\Modules\ModuleManager;
 use App\Support\Authorization;
 use Illuminate\Http\Request;
 use Inertia\Middleware;
@@ -50,6 +51,8 @@ class HandleInertiaRequests extends Middleware
                         : $request->user()->getAllPermissions()->pluck('name'))
                     : [],
             ],
+            // Sidebar links of the enabled modules this user may open.
+            'navigation' => fn () => app(ModuleManager::class)->navigation($request->user()),
             'sidebarOpen' => ! $request->hasCookie('sidebar_state') || $request->cookie('sidebar_state') === 'true',
         ];
     }

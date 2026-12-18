@@ -1,0 +1,11 @@
+<?php
+
+use Illuminate\Support\Facades\Route;
+use Modules\{{ module }}\Http\Controllers\{{ model }}Controller;
+
+Route::middleware(['auth', 'verified'])
+    ->prefix('admin')
+    ->name('admin.')
+    ->group(function () {
+        Route::get('{{ slug }}', [{{ model }}Controller::class, 'index'])->name('{{ slug }}.index');
+    });
