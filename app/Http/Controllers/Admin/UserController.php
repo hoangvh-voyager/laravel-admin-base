@@ -136,7 +136,7 @@ class UserController extends Controller
         }
 
         if ($request->boolean('verified') && $user->email_verified_at === null) {
-            $user->email_verified_at = now();
+            $user->forceFill(['email_verified_at' => now()]);
         }
 
         $user->save();
@@ -181,10 +181,14 @@ class UserController extends Controller
      */
     private function assignableRoles(User $actor): array
     {
-        return Role::query()
+        /** @var list<string> $roles */
+        $roles = Role::query()
             ->when(! $actor->isSuperAdmin(), fn (Builder $q) => $q->where('name', '!=', Authorization::SUPER_ADMIN))
             ->orderBy('name')
             ->pluck('name')
+            ->values()
             ->all();
+
+        return $roles;
     }
 }
