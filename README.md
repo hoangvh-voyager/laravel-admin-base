@@ -25,9 +25,13 @@ Khung gốc là starter kit React chính thức của Laravel 13, đã thêm ph�
     - `user`: chỉ đăng nhập và dùng app, không vào trang admin.
 - **Users CRUD**: tìm theo tên/email, lọc theo role, sắp xếp, phân trang, thêm/sửa/xóa, gán nhiều role, đánh dấu email đã xác thực.
 - **Roles & permissions**: tạo role mới, tick permission theo module, xóa role tự tạo.
+- **Nền tảng cho tiệm spa, salon** (3 module đầu của sản phẩm đặt lịch):
+    - `Salons`: mỗi tiệm là một tenant, có chi nhánh và danh sách tài khoản làm trong tiệm. Super admin tạo tiệm và chọn tiệm để làm việc; tài khoản của tiệm chỉ thấy dữ liệu tiệm mình.
+    - `Catalog`: dịch vụ của tiệm, có nhóm, thời gian làm và giá (VND).
+    - `Staff`: hồ sơ nhân viên, chức vụ, chi nhánh và những dịch vụ mỗi người làm được.
 - **Dashboard**: số users, users mới 7 ngày, email chưa xác thực, users mới nhất.
 - **Settings** cho từng người: hồ sơ, mật khẩu, 2FA, passkey, giao diện sáng/tối.
-- **Kiến trúc module bật/tắt được**: Users và Roles là 2 module mẫu trong `modules/`. Mỗi module tự mang route, migration, permission, menu và trang React của nó.
+- **Kiến trúc module bật/tắt được**: Users và Roles là 2 module mẫu trong `modules/`, cùng 3 module tiệm ở trên. Mỗi module tự mang route, migration, permission, menu và trang React của nó.
 - **Service + Repository**: controller mỏng, luật nghiệp vụ nằm ở Service, truy vấn nằm ở Repository.
 - **77 test** (PHPUnit) cho đăng nhập, phân quyền, users, roles và hệ thống module (2 test đăng ký tự bỏ qua khi đăng ký đang tắt).
 

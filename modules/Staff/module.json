@@ -1,0 +1,23 @@
+{
+    "name": "Staff",
+    "description": "The people who work in a salon, their branch, their job and the services they can do.",
+    "priority": 50,
+    "enabled": true,
+    "providers": ["Modules\\Staff\\Providers\\StaffServiceProvider"],
+    "requires": ["Salons", "Catalog"],
+    "permissions": {
+        "staff": ["staff.view", "staff.create", "staff.update", "staff.delete"]
+    },
+    "role_permissions": {
+        "admin": ["staff.view", "staff.create", "staff.update", "staff.delete"]
+    },
+    "navigation": [
+        {
+            "title": "Staff",
+            "route": "admin.staff.index",
+            "icon": "user-cog",
+            "permission": "staff.view",
+            "group": "Salon"
+        }
+    ]
+}

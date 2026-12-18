@@ -1,0 +1,83 @@
+<?php
+
+namespace Modules\Salons\Repositories;
+
+use App\Core\Repositories\EloquentRepository;
+use App\Models\User;
+use App\Support\Authorization;
+use Illuminate\Database\Eloquent\Builder;
+use Illuminate\Pagination\LengthAwarePaginator;
+use Illuminate\Support\Facades\DB;
+use Modules\Salons\Models\Salon;
+use Modules\Salons\Repositories\Contracts\SalonRepository;
+
+/**
+ * @extends EloquentRepository<Salon>
+ */
+class EloquentSalonRepository extends EloquentRepository implements SalonRepository
+{
+    protected string $model = Salon::class;
+
+    public function paginateForAdmin(array $filters, int $perPage): LengthAwarePaginator
+    {
+        return $this->query()
+            ->withCount(['branches', 'members'])
+            ->when($filters['search'] !== '', function (Builder $query) use ($filters) {
+                $term = '%'.str_replace(['%', '_'], ['\%', '\_'], $filters['search']).'%';
+
+                $query->where(fn (Builder $q) => $q
+                    ->where('name', 'like', $term)
+                    ->orWhere('phone', 'like', $term));
+            })
+            ->orderBy('name')
+            ->orderBy('id')
+            ->paginate($perPage)
+            ->withQueryString();
+    }
+
+    public function idForMember(int $userId): ?int
+    {
+        $id = DB::table('salon_user')->where('user_id', $userId)->value('salon_id');
+
+        return $id === null ? null : (int) $id;
+    }
+
+    public function memberIds(Salon $salon): array
+    {
+        /** @var list<int> $ids */
+        $ids = DB::table('salon_user')
+            ->where('salon_id', $salon->id)
+            ->orderBy('user_id')
+            ->pluck('user_id')
+            ->map(fn (mixed $id): int => (int) $id)
+            ->values()
+            ->all();
+
+        return $ids;
+    }
+
+    public function memberOptions(?Salon $salon): array
+    {
+        /** @var list<array{id: int, name: string, email: string}> $options */
+        $options = User::query()
+            ->whereDoesntHave('roles', fn (Builder $q) => $q->where('name', Authorization::SUPER_ADMIN))
+            ->whereNotExists(function ($q) use ($salon) {
+                $q->select(DB::raw(1))
+                    ->from('salon_user')
+                    ->whereColumn('salon_user.user_id', 'users.id')
+                    ->when($salon !== null, fn ($q) => $q->where('salon_user.salon_id', '!=', $salon?->id));
+            })
+            ->orderBy('name')
+            ->get(['id', 'name', 'email'])
+            ->map(fn (User $user): array => ['id' => $user->id, 'name' => $user->name, 'email' => $user->email])
+            ->values()
+            ->all();
+
+        return $options;
+    }
+
+    public function syncMembers(Salon $salon, array $userIds): void
+    {
+        $salon->members()->sync($userIds);
+    }
+}

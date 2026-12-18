@@ -39,9 +39,11 @@ class ModuleSystemTest extends TestCase
     {
         $modules = $this->modules();
 
-        $this->assertSame(['Users', 'Roles'], array_keys($modules->all()));
-        $this->assertTrue($modules->isEnabled('Users'));
-        $this->assertTrue($modules->isEnabled('Roles'));
+        $this->assertSame(['Users', 'Roles', 'Salons', 'Catalog', 'Staff'], array_keys($modules->all()));
+
+        foreach (array_keys($modules->all()) as $name) {
+            $this->assertTrue($modules->isEnabled($name), "{$name} should be on.");
+        }
     }
 
     public function test_a_disabled_module_answers_404_and_leaves_the_menu()
@@ -57,7 +59,7 @@ class ModuleSystemTest extends TestCase
             ->assertInertia(fn ($page) => $page->where('navigation', fn ($groups) => collect($groups)
                 ->flatMap(fn ($group) => $group['items'])
                 ->pluck('title')
-                ->all() === ['Roles & permissions']));
+                ->all() === ['Roles & permissions', 'Salons', 'Branches', 'Services', 'Staff']));
     }
 
     public function test_the_menu_only_shows_what_the_user_may_open()

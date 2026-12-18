@@ -1,0 +1,347 @@
+import { Head, Link, router } from '@inertiajs/react';
+import { MoreHorizontal, Pencil, Plus, Search, Trash2 } from 'lucide-react';
+import { useEffect, useRef, useState } from 'react';
+import ConfirmDelete from '@/components/admin/confirm-delete';
+import PageHeader from '@/components/admin/page-header';
+import Pagination from '@/components/admin/pagination';
+import { Badge } from '@/components/ui/badge';
+import { Button } from '@/components/ui/button';
+import {
+    DropdownMenu,
+    DropdownMenuContent,
+    DropdownMenuItem,
+    DropdownMenuSeparator,
+    DropdownMenuTrigger,
+} from '@/components/ui/dropdown-menu';
+import { Input } from '@/components/ui/input';
+import services from '@/routes/admin/services';
+import type { Paginated } from '@/types';
+
+type ServiceRow = {
+    id: number;
+    name: string;
+    category: string | null;
+    duration_minutes: number;
+    price: number;
+    is_active: boolean;
+    can: { update: boolean; delete: boolean };
+};
+
+type Filters = { search: string; category: string; status: string };
+
+type Props = {
+    salon: { id: number; name: string } | null;
+    services: Paginated<ServiceRow> | null;
+    filters: Filters;
+    categories: string[];
+    can: { create: boolean };
+};
+
+// Kept as plain strings so the native select looks like the other inputs.
+const selectClass =
+    'h-10 rounded-md border border-input bg-card px-3 text-sm shadow-xs outline-none focus-visible:border-ring focus-visible:ring-[3px] focus-visible:ring-ring/50';
+
+const price = new Intl.NumberFormat('vi-VN', {
+    style: 'currency',
+    currency: 'VND',
+    maximumFractionDigits: 0,
+});
+
+export default function ServicesIndex({
+    salon,
+    services: page,
+    filters,
+    categories,
+    can,
+}: Props) {
+    const [search, setSearch] = useState(filters.search);
+    const [deleting, setDeleting] = useState<ServiceRow | null>(null);
+    const firstRender = useRef(true);
+
+    const apply = (next: Partial<Filters>) => {
+        const query = { ...filters, ...next };
+
+        router.get(
+            services.index().url,
+            {
+                search: query.search || undefined,
+                category: query.category || undefined,
+                status: query.status || undefined,
+            },
+            { preserveState: true, preserveScroll: true, replace: true },
+        );
+    };
+
+    // Search as you type, 300ms after the last key.
+    useEffect(() => {
+        if (firstRender.current) {
+            firstRender.current = false;
+
+            return;
+        }
+
+        const timer = setTimeout(() => apply({ search }), 300);
+
+        return () => clearTimeout(timer);
+        // eslint-disable-next-line react-hooks/exhaustive-deps
+    }, [search]);
+
+    const filtered =
+        filters.search !== '' ||
+        filters.category !== '' ||
+        filters.status !== '';
+
+    return (
+        <>
+            <Head title="Services" />
+
+            <div className="mx-auto flex w-full max-w-6xl flex-col gap-6 p-4 md:p-8">
+                <PageHeader
+                    title="Services"
+                    description={
+                        salon
+                            ? `What ${salon.name} sells, with the price and how long each one takes.`
+                            : 'What a salon sells, with the price and how long each one takes.'
+                    }
+                    actions={
+                        can.create && (
+                            <Button asChild>
+                                <Link href={services.create()}>
+                                    <Plus />
+                                    Add service
+                                </Link>
+                            </Button>
+                        )
+                    }
+                />
+
+                {page === null ? (
+                    <NoSalon />
+                ) : (
+                    <div className="overflow-hidden rounded-xl border bg-card shadow-xs">
+                        <div className="flex flex-col gap-3 border-b p-4 sm:flex-row sm:items-center">
+                            <div className="relative flex-1">
+                                <label
+                                    htmlFor="service-search"
+                                    className="sr-only"
+                                >
+                                    Search services
+                                </label>
+                                <Search className="pointer-events-none absolute top-1/2 left-3 size-4 -translate-y-1/2 text-muted-foreground" />
+                                <Input
+                                    id="service-search"
+                                    type="search"
+                                    value={search}
+                                    onChange={(e) => setSearch(e.target.value)}
+                                    placeholder="Search by name or category"
+                                    className="pl-9"
+                                />
+                            </div>
+                            <label
+                                htmlFor="category-filter"
+                                className="sr-only"
+                            >
+                                Filter by category
+                            </label>
+                            <select
+                                id="category-filter"
+                                value={filters.category}
+                                onChange={(e) =>
+                                    apply({ category: e.target.value })
+                                }
+                                className={selectClass}
+                            >
+                                <option value="">All categories</option>
+                                {categories.map((category) => (
+                                    <option key={category} value={category}>
+                                        {category}
+                                    </option>
+                                ))}
+                            </select>
+                            <label htmlFor="status-filter" className="sr-only">
+                                Filter by status
+                            </label>
+                            <select
+                                id="status-filter"
+                                value={filters.status}
+                                onChange={(e) =>
+                                    apply({ status: e.target.value })
+                                }
+                                className={selectClass}
+                            >
+                                <option value="">Any status</option>
+                                <option value="active">On sale</option>
+                                <option value="inactive">Hidden</option>
+                            </select>
+                        </div>
+
+                        <div className="overflow-x-auto">
+                            <table className="w-full text-left text-sm">
+                                <thead className="bg-muted/50 text-[13px] text-muted-foreground">
+                                    <tr>
+                                        <th className="px-4 py-3 font-medium">
+                                            Service
+                                        </th>
+                                        <th className="px-4 py-3 font-medium">
+                                            Time
+                                        </th>
+                                        <th className="px-4 py-3 text-right font-medium">
+                                            Price
+                                        </th>
+                                        <th className="hidden px-4 py-3 font-medium md:table-cell">
+                                            Status
+                                        </th>
+                                        <th className="w-12 px-4 py-3">
+                                            <span className="sr-only">
+                                                Actions
+                                            </span>
+                                        </th>
+                                    </tr>
+                                </thead>
+                                <tbody className="divide-y">
+                                    {page.data.map((service) => (
+                                        <tr
+                                            key={service.id}
+                                            className="transition-colors duration-150 hover:bg-muted/40"
+                                        >
+                                            <td className="px-4 py-3">
+                                                <span className="block truncate font-medium">
+                                                    {service.name}
+                                                </span>
+                                                <span className="block truncate text-[13px] text-muted-foreground">
+                                                    {service.category ??
+                                                        'No category'}
+                                                </span>
+                                            </td>
+                                            <td className="tabular px-4 py-3 whitespace-nowrap">
+                                                {service.duration_minutes} min
+                                            </td>
+                                            <td className="tabular px-4 py-3 text-right whitespace-nowrap">
+                                                {price.format(service.price)}
+                                            </td>
+                                            <td className="hidden px-4 py-3 md:table-cell">
+                                                <Badge
+                                                    variant={
+                                                        service.is_active
+                                                            ? 'secondary'
+                                                            : 'outline'
+                                                    }
+                                                >
+                                                    {service.is_active
+                                                        ? 'On sale'
+                                                        : 'Hidden'}
+                                                </Badge>
+                                            </td>
+                                            <td className="px-4 py-3 text-right">
+                                                {(service.can.update ||
+                                                    service.can.delete) && (
+                                                    <DropdownMenu>
+                                                        <DropdownMenuTrigger
+                                                            asChild
+                                                        >
+                                                            <Button
+                                                                variant="ghost"
+                                                                size="icon"
+                                                                aria-label={`Actions for ${service.name}`}
+                                                            >
+                                                                <MoreHorizontal />
+                                                            </Button>
+                                                        </DropdownMenuTrigger>
+                                                        <DropdownMenuContent
+                                                            align="end"
+                                                            className="w-40"
+                                                        >
+                                                            {service.can
+                                                                .update && (
+                                                                <DropdownMenuItem
+                                                                    asChild
+                                                                >
+                                                                    <Link
+                                                                        href={services.edit(
+                                                                            service.id,
+                                                                        )}
+                                                                    >
+                                                                        <Pencil />
+                                                                        Edit
+                                                                    </Link>
+                                                                </DropdownMenuItem>
+                                                            )}
+                                                            {service.can
+                                                                .delete && (
+                                                                <>
+                                                                    <DropdownMenuSeparator />
+                                                                    <DropdownMenuItem
+                                                                        variant="destructive"
+                                                                        onSelect={() =>
+                                                                            setDeleting(
+                                                                                service,
+                                                                            )
+                                                                        }
+                                                                    >
+                                                                        <Trash2 />
+                                                                        Delete
+                                                                    </DropdownMenuItem>
+                                                                </>
+                                                            )}
+                                                        </DropdownMenuContent>
+                                                    </DropdownMenu>
+                                                )}
+                                            </td>
+                                        </tr>
+                                    ))}
+                                </tbody>
+                            </table>
+
+                            {page.data.length === 0 && (
+                                <div className="flex flex-col items-center gap-2 px-6 py-16 text-center">
+                                    <p className="font-medium">
+                                        {filtered
+                                            ? 'No services match these filters'
+                                            : 'No services yet'}
+                                    </p>
+                                    <p className="max-w-sm text-sm text-muted-foreground">
+                                        {filtered
+                                            ? 'Try another name, or clear the filters.'
+                                            : 'Add what the salon sells so customers can book it.'}
+                                    </p>
+                                </div>
+                            )}
+                        </div>
+
+                        <Pagination page={page} noun="services" />
+                    </div>
+                )}
+            </div>
+
+            <ConfirmDelete
+                open={deleting !== null}
+                onOpenChange={(open) => !open && setDeleting(null)}
+                title={`Delete ${deleting?.name ?? 'this service'}?`}
+                description={
+                    <>
+                        It is also taken off the staff who could do it. To stop
+                        selling it for a while, hide it instead.
+                    </>
+                }
+                action={deleting ? services.destroy(deleting.id) : null}
+                confirmLabel="Delete service"
+            />
+        </>
+    );
+}
+
+function NoSalon() {
+    return (
+        <div className="flex flex-col items-center gap-2 rounded-xl border bg-card px-6 py-16 text-center shadow-xs">
+            <p className="font-medium">You don't work in a salon yet</p>
+            <p className="max-w-sm text-sm text-muted-foreground">
+                Ask the platform team to add your account to a salon. Super
+                admins pick a salon to work in from the Salons page.
+            </p>
+        </div>
+    );
+}
+
+ServicesIndex.layout = {
+    breadcrumbs: [{ title: 'Services', href: services.index() }],
+};

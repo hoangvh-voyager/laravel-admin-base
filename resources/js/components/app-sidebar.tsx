@@ -1,6 +1,15 @@
 import { Link, usePage } from '@inertiajs/react';
 import type { LucideIcon } from 'lucide-react';
-import { Box, LayoutGrid, ShieldCheck, Users } from 'lucide-react';
+import {
+    Box,
+    LayoutGrid,
+    MapPin,
+    Scissors,
+    ShieldCheck,
+    Store,
+    UserCog,
+    Users,
+} from 'lucide-react';
 import AppLogo from '@/components/app-logo';
 import { NavMain } from '@/components/nav-main';
 import { NavUser } from '@/components/nav-user';
@@ -30,7 +39,11 @@ const overviewItems: NavItem[] = [
  */
 const moduleIcons: Record<string, LucideIcon> = {
     box: Box,
+    'map-pin': MapPin,
+    scissors: Scissors,
     'shield-check': ShieldCheck,
+    store: Store,
+    'user-cog': UserCog,
     users: Users,
 };
 

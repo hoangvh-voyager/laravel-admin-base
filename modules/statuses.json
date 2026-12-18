@@ -1,4 +1,7 @@
 {
+    "Catalog": true,
     "Roles": true,
+    "Salons": true,
+    "Staff": true,
     "Users": true
 }

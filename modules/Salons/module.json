@@ -1,0 +1,46 @@
+{
+    "name": "Salons",
+    "description": "Salons (each one a tenant), their branches and the people who work in each salon.",
+    "priority": 30,
+    "enabled": true,
+    "providers": ["Modules\\Salons\\Providers\\SalonsServiceProvider"],
+    "requires": [],
+    "permissions": {
+        "salons": [
+            "salons.view",
+            "salons.create",
+            "salons.update",
+            "salons.delete"
+        ],
+        "branches": [
+            "branches.view",
+            "branches.create",
+            "branches.update",
+            "branches.delete"
+        ]
+    },
+    "role_permissions": {
+        "admin": [
+            "branches.view",
+            "branches.create",
+            "branches.update",
+            "branches.delete"
+        ]
+    },
+    "navigation": [
+        {
+            "title": "Salons",
+            "route": "admin.salons.index",
+            "icon": "store",
+            "permission": "salons.view",
+            "group": "Platform"
+        },
+        {
+            "title": "Branches",
+            "route": "admin.branches.index",
+            "icon": "map-pin",
+            "permission": "branches.view",
+            "group": "Salon"
+        }
+    ]
+}

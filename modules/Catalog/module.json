@@ -1,0 +1,33 @@
+{
+    "name": "Catalog",
+    "description": "The services a salon sells, with their price and how long each one takes.",
+    "priority": 40,
+    "enabled": true,
+    "providers": ["Modules\\Catalog\\Providers\\CatalogServiceProvider"],
+    "requires": ["Salons"],
+    "permissions": {
+        "services": [
+            "services.view",
+            "services.create",
+            "services.update",
+            "services.delete"
+        ]
+    },
+    "role_permissions": {
+        "admin": [
+            "services.view",
+            "services.create",
+            "services.update",
+            "services.delete"
+        ]
+    },
+    "navigation": [
+        {
+            "title": "Services",
+            "route": "admin.services.index",
+            "icon": "scissors",
+            "permission": "services.view",
+            "group": "Salon"
+        }
+    ]
+}
