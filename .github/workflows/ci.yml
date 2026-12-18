@@ -50,10 +50,14 @@ jobs:
       - name: Install JS dependencies
         run: npm ci --no-audit --no-fund
 
+      # Wayfinder reads the database schema to type route parameters,
+      # so the tables have to exist before the assets are built.
       - name: Prepare environment
         run: |
           cp .env.example .env
           php artisan key:generate
+          touch database/database.sqlite
+          php artisan migrate --force
 
       # Generates the Wayfinder route files that TypeScript imports.
       - name: Build assets
@@ -106,10 +110,14 @@ jobs:
       - name: Install JS dependencies
         run: npm ci --no-audit --no-fund
 
+      # Wayfinder reads the database schema to type route parameters,
+      # so the tables have to exist before the assets are built.
       - name: Prepare environment
         run: |
           cp .env.example .env
           php artisan key:generate
+          touch database/database.sqlite
+          php artisan migrate --force
 
       # Feature tests render Inertia pages, which need the Vite manifest.
       - name: Build assets
