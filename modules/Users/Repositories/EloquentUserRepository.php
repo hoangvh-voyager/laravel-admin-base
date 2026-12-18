@@ -4,8 +4,8 @@ namespace Modules\Users\Repositories;
 
 use App\Core\Repositories\EloquentRepository;
 use App\Models\User;
-use Illuminate\Contracts\Pagination\LengthAwarePaginator;
 use Illuminate\Database\Eloquent\Builder;
+use Illuminate\Pagination\LengthAwarePaginator;
 use Modules\Users\Repositories\Contracts\UserRepository;
 
 /**

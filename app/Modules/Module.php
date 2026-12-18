@@ -57,6 +57,6 @@ final readonly class Module
      */
     public function allPermissions(): array
     {
-        return array_values(array_merge(...array_values($this->permissions ?: [[]])));
+        return array_merge(...array_values($this->permissions ?: [[]]));
     }
 }

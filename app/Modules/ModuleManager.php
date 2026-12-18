@@ -215,11 +215,11 @@ class ModuleManager
             }
         }
 
-        return array_values(array_map(
+        return array_map(
             fn (string $label, array $items) => ['label' => $label, 'items' => $items],
             array_keys($groups),
             $groups,
-        ));
+        );
     }
 
     /**

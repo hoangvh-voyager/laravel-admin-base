@@ -26,7 +26,7 @@ class ModulesServiceProvider extends ServiceProvider
             $app->make(Filesystem::class),
             (string) $app['config']->get('modules.path'),
             (string) $app['config']->get('modules.statuses'),
-            (array) $app['config']->get('modules.disabled', []),
+            array_values(array_map(strval(...), (array) $app['config']->get('modules.disabled', []))),
         ));
 
         foreach ($this->app->make(ModuleManager::class)->enabled() as $module) {
