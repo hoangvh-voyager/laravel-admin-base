@@ -12,3 +12,16 @@ export type NavItem = {
     icon?: LucideIcon | null;
     isActive?: boolean;
 };
+
+/** A sidebar link that an enabled module declares in its module.json. */
+export type ModuleNavItem = {
+    title: string;
+    href: string;
+    icon: string | null;
+};
+
+/** One sidebar section built by the server from the enabled modules. */
+export type ModuleNavGroup = {
+    label: string;
+    items: ModuleNavItem[];
+};

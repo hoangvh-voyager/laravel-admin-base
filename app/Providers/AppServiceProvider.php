@@ -3,7 +3,6 @@
 namespace App\Providers;
 
 use App\Models\User;
-use App\Policies\RolePolicy;
 use App\Support\Authorization;
 use Carbon\CarbonImmutable;
 use Illuminate\Support\Facades\Date;
@@ -11,7 +10,6 @@ use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Gate;
 use Illuminate\Support\ServiceProvider;
 use Illuminate\Validation\Rules\Password;
-use Spatie\Permission\Models\Role;
 
 class AppServiceProvider extends ServiceProvider
 {
@@ -35,12 +33,10 @@ class AppServiceProvider extends ServiceProvider
     /**
      * The super admin passes every gate and policy check.
      * Business rules that must hold for everyone (for example "you can't
-     * delete yourself") live in the controllers, not in policies.
+     * delete yourself") live in each module's service class, not in policies.
      */
     protected function configureAuthorization(): void
     {
-        Gate::policy(Role::class, RolePolicy::class);
-
         Gate::before(fn (User $user): ?bool => $user->hasRole(Authorization::SUPER_ADMIN) ? true : null);
     }
 

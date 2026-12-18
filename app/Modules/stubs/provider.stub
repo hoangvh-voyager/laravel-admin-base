@@ -1,0 +1,19 @@
+<?php
+
+namespace Modules\{{ module }}\Providers;
+
+use App\Modules\ModuleServiceProvider;
+use Modules\{{ module }}\Repositories\Contracts\{{ model }}Repository;
+use Modules\{{ module }}\Repositories\Eloquent{{ model }}Repository;
+
+class {{ module }}ServiceProvider extends ModuleServiceProvider
+{
+    protected string $module = '{{ module }}';
+
+    /**
+     * @var array<class-string, class-string>
+     */
+    public array $singletons = [
+        {{ model }}Repository::class => Eloquent{{ model }}Repository::class,
+    ];
+}

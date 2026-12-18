@@ -1,0 +1,21 @@
+<?php
+
+namespace Modules\{{ module }}\Repositories;
+
+use App\Core\Repositories\EloquentRepository;
+use Illuminate\Contracts\Pagination\LengthAwarePaginator;
+use Modules\{{ module }}\Models\{{ model }};
+use Modules\{{ module }}\Repositories\Contracts\{{ model }}Repository;
+
+/**
+ * @extends EloquentRepository<{{ model }}>
+ */
+class Eloquent{{ model }}Repository extends EloquentRepository implements {{ model }}Repository
+{
+    protected string $model = {{ model }}::class;
+
+    public function paginate(int $perPage): LengthAwarePaginator
+    {
+        return $this->query()->latest()->paginate($perPage)->withQueryString();
+    }
+}

@@ -8,6 +8,7 @@
 @import '@fontsource/be-vietnam-pro/700.css';
 
 @source '../views';
+@source '../../modules/*/resources/js';
 @source '../../vendor/laravel/framework/src/Illuminate/Pagination/resources/views/*.blade.php';
 
 @custom-variant dark (&:is(.dark *));

@@ -1,0 +1,29 @@
+<?php
+
+namespace Modules\{{ module }}\Http\Controllers;
+
+use App\Http\Controllers\Controller;
+use Illuminate\Support\Facades\Gate;
+use Inertia\Inertia;
+use Inertia\Response;
+use Modules\{{ module }}\Models\{{ model }};
+use Modules\{{ module }}\Services\{{ model }}Service;
+
+class {{ model }}Controller extends Controller
+{
+    public function __construct(private readonly {{ model }}Service $service) {}
+
+    public function index(): Response
+    {
+        Gate::authorize('{{ slug }}.view');
+
+        return Inertia::render('{{ module }}::{{ slug }}/index', [
+            'items' => $this->service->list((int) config('admin.per_page'))
+                ->through(fn ({{ model }} $item) => [
+                    'id' => $item->id,
+                    'name' => $item->name,
+                    'created_at' => $item->created_at?->toIso8601String(),
+                ]),
+        ]);
+    }
+}

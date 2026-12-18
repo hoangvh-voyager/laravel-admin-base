@@ -27,7 +27,9 @@ Khung gốc là starter kit React chính thức của Laravel 13, đã thêm ph�
 - **Roles & permissions**: tạo role mới, tick permission theo module, xóa role tự tạo.
 - **Dashboard**: số users, users mới 7 ngày, email chưa xác thực, users mới nhất.
 - **Settings** cho từng người: hồ sơ, mật khẩu, 2FA, passkey, giao diện sáng/tối.
-- **69 test** (PHPUnit) cho đăng nhập, phân quyền, users và roles (2 test đăng ký tự bỏ qua khi đăng ký đang tắt).
+- **Kiến trúc module bật/tắt được**: Users và Roles là 2 module mẫu trong `modules/`. Mỗi module tự mang route, migration, permission, menu và trang React của nó.
+- **Service + Repository**: controller mỏng, luật nghiệp vụ nằm ở Service, truy vấn nằm ở Repository.
+- **77 test** (PHPUnit) cho đăng nhập, phân quyền, users, roles và hệ thống module (2 test đăng ký tự bỏ qua khi đăng ký đang tắt).
 
 ### Các luật bảo vệ
 
@@ -68,40 +70,138 @@ php artisan optimize
 
 ## Biến môi trường
 
-| Biến                                          | Mặc định                                   | Ý nghĩa                            |
-| --------------------------------------------- | ------------------------------------------ | ---------------------------------- |
-| `ADMIN_REGISTRATION`                          | `false`                                    | Bật trang đăng ký công khai        |
-| `ADMIN_DEFAULT_ROLE`                          | `user`                                     | Role gán cho người tự đăng ký      |
-| `ADMIN_NAME`, `ADMIN_EMAIL`, `ADMIN_PASSWORD` | Super Admin / admin@example.com / password | Super admin đầu tiên do seeder tạo |
+| Biến                                          | Mặc định                                   | Ý nghĩa                                            |
+| --------------------------------------------- | ------------------------------------------ | -------------------------------------------------- |
+| `ADMIN_REGISTRATION`                          | `false`                                    | Bật trang đăng ký công khai                        |
+| `ADMIN_DEFAULT_ROLE`                          | `user`                                     | Role gán cho người tự đăng ký                      |
+| `ADMIN_NAME`, `ADMIN_EMAIL`, `ADMIN_PASSWORD` | Super Admin / admin@example.com / password | Super admin đầu tiên do seeder tạo                 |
+| `MODULES_DISABLED`                            | (trống)                                    | Tắt cứng module cho server này, ví dụ `Roles,Blog` |
 
-## Thêm một module mới (ví dụ Posts)
+## Kiến trúc module
 
-1. Khai báo permission trong `app/Support/Authorization.php`:
+Mỗi tính năng lớn là một module trong thư mục `modules/`. Module có thể bật/tắt mà không phải sửa code ở chỗ khác.
 
-    ```php
-    'posts' => ['posts.view', 'posts.create', 'posts.update', 'posts.delete'],
-    ```
+```
+modules/
+├── statuses.json                 # module nào đang bật (lệnh artisan ghi file này)
+└── Users/
+    ├── module.json               # khai báo module
+    ├── Providers/UsersServiceProvider.php
+    ├── Policies/  Exceptions/      # module mới có thêm Models/
+    ├── Repositories/
+    │   ├── Contracts/UserRepository.php
+    │   └── EloquentUserRepository.php
+    ├── Services/UserService.php
+    ├── Http/Controllers/  Http/Requests/
+    ├── database/migrations/
+    ├── routes/web.php
+    ├── resources/js/pages/users/ # trang React của module
+    └── Tests/Feature/
+```
 
-    và thêm vào `DEFAULT_ROLE_PERMISSIONS` nếu role `admin` cần có sẵn.
+### Vì sao tự viết thay vì dùng nwidart/laravel-modules
 
-2. Đồng bộ vào database (chạy lại bao nhiêu lần cũng được):
+- Gọn: khoảng 10 file trong `app/Modules`, đọc hết trong 15 phút, sửa được khi cần.
+- Không phụ thuộc package bên ngoài phải chờ cập nhật mỗi lần lên Laravel mới.
+- Khớp sẵn với Inertia, Wayfinder và spatie/permission (menu, permission, trang React đều lấy từ module đang bật).
 
-    ```bash
-    php artisan db:seed --class=RolesAndPermissionsSeeder
-    ```
+Nếu sau này cần marketplace module hoặc cài module qua Composer, có thể chuyển sang nwidart vì cấu trúc thư mục gần giống.
 
-3. Tạo `PostPolicy` kiểm tra `$actor->can('posts.view')`..., controller dùng `Gate::authorize(...)`. Xem mẫu ở `app/Policies/UserPolicy.php` và `app/Http/Controllers/Admin/UserController.php`.
+### Khi một module tắt
 
-4. Thêm route vào nhóm `admin` trong `routes/web.php`, rồi tạo trang trong `resources/js/pages/admin/posts/`. Copy từ `pages/admin/users` là nhanh nhất.
+- Provider, policy, migration, permission và menu của module không được nạp.
+- URL của module trả về 404. Route vẫn được khai báo để Wayfinder sinh kiểu ổn định, nên frontend không lỗi build khi bật/tắt.
+- Trang Roles không hiện nhóm permission của module đó.
 
-5. Thêm mục menu trong `resources/js/components/app-sidebar.tsx`, bọc bằng `can('posts.view')`.
+### module.json
+
+```json
+{
+    "name": "Users",
+    "description": "Quản lý tài khoản",
+    "priority": 10,
+    "enabled": true,
+    "requires": [],
+    "providers": ["Modules\\Users\\Providers\\UsersServiceProvider"],
+    "permissions": {
+        "users": ["users.view", "users.create", "users.update", "users.delete"]
+    },
+    "role_permissions": {
+        "admin": ["users.view", "users.create", "users.update", "users.delete"]
+    },
+    "navigation": [
+        {
+            "title": "Users",
+            "route": "admin.users.index",
+            "icon": "users",
+            "permission": "users.view",
+            "group": "Administration"
+        }
+    ]
+}
+```
+
+| Trường             | Ý nghĩa                                                                  |
+| ------------------ | ------------------------------------------------------------------------ |
+| `priority`         | Thứ tự nạp và thứ tự trong menu (nhỏ trước)                              |
+| `enabled`          | Trạng thái mặc định khi `statuses.json` chưa ghi gì về module            |
+| `requires`         | Module cần bật trước; module này còn bật thì không tắt được module kia   |
+| `providers`        | Service provider của module, chỉ nạp khi module bật                      |
+| `permissions`      | Nhóm permission hiện ở trang Roles                                       |
+| `role_permissions` | Permission gán sẵn cho role khi bật module hoặc khi seed                 |
+| `navigation`       | Mục menu bên trái. `icon` là tên trong `moduleIcons` ở `app-sidebar.tsx` |
+
+### Bật, tắt, xem module
+
+```bash
+php artisan module:list               # danh sách và trạng thái
+php artisan module:disable Roles      # tắt, ghi vào modules/statuses.json
+php artisan module:enable Roles       # bật, tạo permission của module nếu chưa có
+```
+
+`modules/statuses.json` được commit theo code, nên bật/tắt đi cùng lần deploy. Muốn tắt riêng một server mà không sửa file, đặt `MODULES_DISABLED=Roles,Blog` trong `.env`. Nếu cache config hoặc route, chạy `php artisan optimize:clear` sau khi đổi.
+
+### Service và Repository
+
+- **Repository** chỉ lo truy vấn dữ liệu. Mỗi module có một interface trong `Repositories/Contracts` và một bản Eloquent. Bản Eloquent kế thừa `App\Core\Repositories\EloquentRepository`, có sẵn `query`, `find`, `findOrFail`, `create`, `update`, `delete`.
+- **Service** giữ luật nghiệp vụ và transaction, ví dụ `UserService` chặn tự xóa mình hay xóa super admin cuối cùng bằng `UserActionNotAllowed`.
+- **Controller** chỉ nhận request, gọi Service/Repository và trả trang Inertia.
+- Interface được gắn với bản Eloquent trong provider của module (`$singletons`), nên khi test hoặc đổi nguồn dữ liệu chỉ cần gắn bản khác.
+
+```php
+// modules/Users/Providers/UsersServiceProvider.php
+public array $singletons = [
+    UserRepository::class => EloquentUserRepository::class,
+];
+```
+
+## Thêm một module mới (ví dụ Blog)
+
+```bash
+php artisan module:make Blog            # model mặc định là Blog; dùng --model=Post để đổi
+php artisan module:enable Blog
+php artisan migrate
+npm run dev                             # rồi mở /admin/blog
+```
+
+Lệnh `module:make` tạo sẵn: `module.json`, provider, model, migration, repository (interface + Eloquent), service, controller, route, trang React danh sách và một test. Module mới tắt sẵn cho tới khi bạn bật.
+
+Sau đó thường làm thêm:
+
+1. Thêm cột vào migration và `#[Fillable]` của model.
+2. Viết query trong repository, luật nghiệp vụ trong service.
+3. Thêm route `create/store/edit/update/destroy` và trang form. Copy từ `modules/Users` là nhanh nhất.
+4. Nếu cần policy, tạo trong `Policies/` và khai báo ở `$policies` của provider.
+5. Thêm permission vào `module.json`, rồi chạy lại `php artisan module:enable Blog` để tạo permission mới.
+
+Trang React của module được gọi theo dạng `Module::đường-dẫn`, ví dụ `Inertia::render('Blog::blog/index')` sẽ mở `modules/Blog/resources/js/pages/blog/index.tsx`.
 
 Ở frontend, dùng hook `useCan()` để ẩn/hiện nút:
 
 ```tsx
 const { can, hasRole } = useCan();
 {
-    can('posts.create') && <Button>Add post</Button>;
+    can('blog.create') && <Button>Add post</Button>;
 }
 ```
 
@@ -128,19 +228,21 @@ composer types:check  # PHPStan / Larastan
 ## Cấu trúc thêm vào so với starter kit
 
 ```
-app/Support/Authorization.php           # danh sách role & permission
-app/Policies/UserPolicy.php, RolePolicy.php
-app/Http/Controllers/Admin/             # UserController, RoleController
+app/Core/Repositories/                  # Repository dùng chung (interface + Eloquent)
+app/Modules/                            # hệ thống module: ModuleManager, lệnh artisan, stub
+app/Support/Authorization.php           # role hệ thống, gom permission từ các module
 app/Http/Controllers/DashboardController.php
-app/Http/Requests/Admin/                # validate users & roles
 config/admin.php                        # cấu hình admin base
+config/modules.php                      # đường dẫn module, MODULES_DISABLED
 database/seeders/RolesAndPermissionsSeeder.php
-resources/js/pages/admin/users/         # index.tsx, form.tsx
-resources/js/pages/admin/roles/         # index.tsx, form.tsx
+modules/Users/                          # module mẫu: users CRUD
+modules/Roles/                          # module mẫu: roles & permissions
+modules/statuses.json                   # module nào đang bật
+resources/js/lib/resolve-page.ts        # tìm trang React trong core và trong module
 resources/js/components/admin/          # page-header, pagination, role-badge, confirm-delete
 resources/js/hooks/use-can.ts
 resources/js/layouts/auth/auth-split-layout.tsx
-tests/Feature/Admin/                    # test users, roles, quyền
+tests/Feature/Modules/                  # test bật/tắt module, lệnh artisan
 ```
 
 ## Giấy phép

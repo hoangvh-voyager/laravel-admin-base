@@ -9,8 +9,9 @@ use Spatie\Permission\Models\Role;
 use Spatie\Permission\PermissionRegistrar;
 
 /**
- * Safe to run again at any time: it creates missing roles and permissions
- * and resets the system roles to their default permissions.
+ * Safe to run again at any time: it creates missing roles and the
+ * permissions of every enabled module, and resets the system roles to the
+ * default permissions their modules give them.
  */
 class RolesAndPermissionsSeeder extends Seeder
 {
@@ -24,7 +25,7 @@ class RolesAndPermissionsSeeder extends Seeder
 
         Role::findOrCreate(Authorization::SUPER_ADMIN, 'web');
 
-        foreach (Authorization::DEFAULT_ROLE_PERMISSIONS as $role => $permissions) {
+        foreach (Authorization::defaultRolePermissions() as $role => $permissions) {
             Role::findOrCreate($role, 'web')->syncPermissions($permissions);
         }
 

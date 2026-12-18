@@ -3,6 +3,7 @@
 namespace App\Http\Controllers;
 
 use App\Models\User;
+use App\Modules\ModuleManager;
 use App\Support\Authorization;
 use Illuminate\Http\Request;
 use Inertia\Inertia;
@@ -11,9 +12,11 @@ use Spatie\Permission\Models\Role;
 
 class DashboardController extends Controller
 {
-    public function __invoke(Request $request): Response
+    public function __invoke(Request $request, ModuleManager $modules): Response
     {
-        $canSeeUsers = $request->user()->can('users.view');
+        // The user figures belong to the Users module, so they only show
+        // while that module is on.
+        $canSeeUsers = $modules->isEnabled('Users') && $request->user()->can('users.view');
 
         return Inertia::render('dashboard', [
             'stats' => $canSeeUsers ? [

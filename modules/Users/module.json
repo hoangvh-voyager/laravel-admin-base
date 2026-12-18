@@ -1,0 +1,23 @@
+{
+    "name": "Users",
+    "description": "Create, edit and remove user accounts and assign their roles.",
+    "priority": 10,
+    "enabled": true,
+    "providers": ["Modules\\Users\\Providers\\UsersServiceProvider"],
+    "requires": [],
+    "permissions": {
+        "users": ["users.view", "users.create", "users.update", "users.delete"]
+    },
+    "role_permissions": {
+        "admin": ["users.view", "users.create", "users.update", "users.delete"]
+    },
+    "navigation": [
+        {
+            "title": "Users",
+            "route": "admin.users.index",
+            "icon": "users",
+            "permission": "users.view",
+            "group": "Administration"
+        }
+    ]
+}
