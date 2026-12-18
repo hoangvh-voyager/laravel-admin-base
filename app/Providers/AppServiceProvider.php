@@ -1,0 +1,68 @@
+<?php
+
+namespace App\Providers;
+
+use App\Models\User;
+use App\Policies\RolePolicy;
+use App\Support\Authorization;
+use Carbon\CarbonImmutable;
+use Illuminate\Support\Facades\Date;
+use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Gate;
+use Illuminate\Support\ServiceProvider;
+use Illuminate\Validation\Rules\Password;
+use Spatie\Permission\Models\Role;
+
+class AppServiceProvider extends ServiceProvider
+{
+    /**
+     * Register any application services.
+     */
+    public function register(): void
+    {
+        //
+    }
+
+    /**
+     * Bootstrap any application services.
+     */
+    public function boot(): void
+    {
+        $this->configureDefaults();
+        $this->configureAuthorization();
+    }
+
+    /**
+     * The super admin passes every gate and policy check.
+     * Business rules that must hold for everyone (for example "you can't
+     * delete yourself") live in the controllers, not in policies.
+     */
+    protected function configureAuthorization(): void
+    {
+        Gate::policy(Role::class, RolePolicy::class);
+
+        Gate::before(fn (User $user): ?bool => $user->hasRole(Authorization::SUPER_ADMIN) ? true : null);
+    }
+
+    /**
+     * Configure default behaviors for production-ready applications.
+     */
+    protected function configureDefaults(): void
+    {
+        Date::use(CarbonImmutable::class);
+
+        DB::prohibitDestructiveCommands(
+            app()->isProduction(),
+        );
+
+        Password::defaults(fn (): ?Password => app()->isProduction()
+            ? Password::min(12)
+                ->mixedCase()
+                ->letters()
+                ->numbers()
+                ->symbols()
+                ->uncompromised()
+            : null,
+        );
+    }
+}

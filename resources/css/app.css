@@ -1,0 +1,211 @@
+@import 'tailwindcss';
+
+@import 'tw-animate-css';
+
+@import '@fontsource/be-vietnam-pro/400.css';
+@import '@fontsource/be-vietnam-pro/500.css';
+@import '@fontsource/be-vietnam-pro/600.css';
+@import '@fontsource/be-vietnam-pro/700.css';
+
+@source '../views';
+@source '../../vendor/laravel/framework/src/Illuminate/Pagination/resources/views/*.blade.php';
+
+@custom-variant dark (&:is(.dark *));
+
+@theme {
+    --font-sans:
+        'Be Vietnam Pro', ui-sans-serif, system-ui, sans-serif,
+        'Apple Color Emoji', 'Segoe UI Emoji', 'Segoe UI Symbol',
+        'Noto Color Emoji';
+
+    --radius-lg: var(--radius);
+    --radius-md: calc(var(--radius) - 2px);
+    --radius-sm: calc(var(--radius) - 4px);
+
+    --color-background: var(--background);
+    --color-foreground: var(--foreground);
+
+    --color-card: var(--card);
+    --color-card-foreground: var(--card-foreground);
+
+    --color-popover: var(--popover);
+    --color-popover-foreground: var(--popover-foreground);
+
+    --color-primary: var(--primary);
+    --color-primary-foreground: var(--primary-foreground);
+
+    --color-secondary: var(--secondary);
+    --color-secondary-foreground: var(--secondary-foreground);
+
+    --color-muted: var(--muted);
+    --color-muted-foreground: var(--muted-foreground);
+
+    --color-accent: var(--accent);
+    --color-accent-foreground: var(--accent-foreground);
+
+    --color-destructive: var(--destructive);
+    --color-destructive-foreground: var(--destructive-foreground);
+
+    --color-success: var(--success);
+    --color-brand: var(--brand);
+    --color-brand-strong: var(--brand-strong);
+    --color-brand-soft: var(--brand-soft);
+    --color-brand-ink: var(--brand-ink);
+
+    --color-border: var(--border);
+    --color-input: var(--input);
+    --color-ring: var(--ring);
+
+    --color-chart-1: var(--chart-1);
+    --color-chart-2: var(--chart-2);
+    --color-chart-3: var(--chart-3);
+    --color-chart-4: var(--chart-4);
+    --color-chart-5: var(--chart-5);
+
+    --color-sidebar: var(--sidebar);
+    --color-sidebar-foreground: var(--sidebar-foreground);
+    --color-sidebar-primary: var(--sidebar-primary);
+    --color-sidebar-primary-foreground: var(--sidebar-primary-foreground);
+    --color-sidebar-accent: var(--sidebar-accent);
+    --color-sidebar-accent-foreground: var(--sidebar-accent-foreground);
+    --color-sidebar-border: var(--sidebar-border);
+    --color-sidebar-ring: var(--sidebar-ring);
+}
+
+/*
+ * Design tokens.
+ * The interface stays almost neutral (warm greys, a warm near-black ink).
+ * One accent, a deep teal, drives the primary button, links and focus.
+ * Change --brand-* to rebrand a project; everything else follows.
+ */
+:root {
+    --brand: oklch(0.5 0.095 178);
+    --brand-strong: oklch(0.44 0.09 178);
+    --brand-soft: oklch(0.95 0.025 178);
+    --brand-ink: oklch(0.99 0.004 178);
+
+    --background: oklch(0.985 0.003 85);
+    --foreground: oklch(0.21 0.012 70);
+    --card: oklch(1 0 0);
+    --card-foreground: oklch(0.21 0.012 70);
+    --popover: oklch(1 0 0);
+    --popover-foreground: oklch(0.21 0.012 70);
+    --primary: var(--brand);
+    --primary-foreground: var(--brand-ink);
+    --secondary: oklch(0.955 0.005 85);
+    --secondary-foreground: oklch(0.25 0.012 70);
+    --muted: oklch(0.955 0.005 85);
+    --muted-foreground: oklch(0.47 0.012 70);
+    --accent: oklch(0.945 0.006 85);
+    --accent-foreground: oklch(0.21 0.012 70);
+    --destructive: oklch(0.55 0.2 27);
+    --destructive-foreground: oklch(0.55 0.2 27);
+    --success: oklch(0.52 0.12 150);
+    --border: oklch(0.9 0.006 85);
+    --input: oklch(0.86 0.008 85);
+    --ring: var(--brand);
+    --chart-1: oklch(0.5 0.095 178);
+    --chart-2: oklch(0.65 0.12 70);
+    --chart-3: oklch(0.55 0.1 240);
+    --chart-4: oklch(0.6 0.15 25);
+    --chart-5: oklch(0.45 0.02 70);
+    --radius: 0.75rem;
+    --sidebar: oklch(0.965 0.004 85);
+    --sidebar-foreground: oklch(0.25 0.012 70);
+    --sidebar-primary: var(--brand);
+    --sidebar-primary-foreground: var(--brand-ink);
+    --sidebar-accent: oklch(0.925 0.007 85);
+    --sidebar-accent-foreground: oklch(0.21 0.012 70);
+    --sidebar-border: oklch(0.9 0.006 85);
+    --sidebar-ring: var(--brand);
+
+    --ease: cubic-bezier(0.2, 0.8, 0.2, 1);
+    --ease-enter: cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.dark {
+    --brand: oklch(0.74 0.11 178);
+    --brand-strong: oklch(0.8 0.1 178);
+    --brand-soft: oklch(0.3 0.04 178);
+    --brand-ink: oklch(0.18 0.03 178);
+
+    --background: oklch(0.17 0.006 70);
+    --foreground: oklch(0.95 0.005 85);
+    --card: oklch(0.205 0.007 70);
+    --card-foreground: oklch(0.95 0.005 85);
+    --popover: oklch(0.205 0.007 70);
+    --popover-foreground: oklch(0.95 0.005 85);
+    --primary: var(--brand);
+    --primary-foreground: var(--brand-ink);
+    --secondary: oklch(0.26 0.008 70);
+    --secondary-foreground: oklch(0.95 0.005 85);
+    --muted: oklch(0.26 0.008 70);
+    --muted-foreground: oklch(0.72 0.01 80);
+    --accent: oklch(0.27 0.008 70);
+    --accent-foreground: oklch(0.95 0.005 85);
+    --destructive: oklch(0.45 0.16 25);
+    --destructive-foreground: oklch(0.7 0.17 25);
+    --success: oklch(0.72 0.13 150);
+    --border: oklch(0.29 0.008 70);
+    --input: oklch(0.33 0.008 70);
+    --ring: var(--brand);
+    --chart-1: oklch(0.74 0.11 178);
+    --chart-2: oklch(0.78 0.12 75);
+    --chart-3: oklch(0.7 0.1 240);
+    --chart-4: oklch(0.7 0.15 25);
+    --chart-5: oklch(0.7 0.02 80);
+    --sidebar: oklch(0.19 0.006 70);
+    --sidebar-foreground: oklch(0.92 0.005 85);
+    --sidebar-primary: var(--brand);
+    --sidebar-primary-foreground: var(--brand-ink);
+    --sidebar-accent: oklch(0.26 0.008 70);
+    --sidebar-accent-foreground: oklch(0.95 0.005 85);
+    --sidebar-border: oklch(0.27 0.008 70);
+    --sidebar-ring: var(--brand);
+}
+
+@layer base {
+    * {
+        @apply border-border outline-ring/50;
+    }
+
+    body {
+        @apply bg-background text-foreground;
+    }
+}
+
+/*
+ * Motion: an entrance plays once on load, hover and press answer the
+ * pointer, nothing moves on scroll. Everything rests under reduced motion.
+ */
+@layer utilities {
+    .enter {
+        animation: enter 700ms var(--ease-enter) both;
+        animation-delay: calc(var(--enter-step, 0) * 70ms);
+    }
+
+    .tabular {
+        font-variant-numeric: tabular-nums;
+    }
+}
+
+@keyframes enter {
+    from {
+        opacity: 0;
+        transform: translateY(10px);
+    }
+    to {
+        opacity: 1;
+        transform: none;
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    *,
+    *::before,
+    *::after {
+        animation-duration: 1ms !important;
+        animation-delay: 0ms !important;
+        transition-duration: 1ms !important;
+    }
+}
