@@ -1,0 +1,24 @@
+{
+    "$schema": "https://json.schemastore.org/claude-code-settings.json",
+    "permissions": {
+        "allow": [
+            "Bash(php artisan test:*)",
+            "Bash(php artisan module:list)",
+            "Bash(php artisan route:list:*)",
+            "Bash(php artisan wayfinder:generate:*)",
+            "Bash(vendor/bin/pint:*)",
+            "Bash(vendor/bin/phpstan analyse:*)",
+            "Bash(npm run check:*)",
+            "Bash(npm run types:check)",
+            "Bash(npm run build)",
+            "Bash(git status:*)",
+            "Bash(git diff:*)",
+            "Bash(git log:*)"
+        ],
+        "deny": [
+            "Read(./.env)",
+            "Read(./.env.backup)",
+            "Read(./.env.production)"
+        ]
+    }
+}

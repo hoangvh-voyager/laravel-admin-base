@@ -214,6 +214,15 @@ const { can, hasRole } = useCan();
 
 Nguyên tắc thiết kế đang dùng: giao diện gần như trung tính (xám ấm, chữ gần đen), chỉ một màu nhấn; một kiểu nút, một thang bo góc; nhãn luôn hiện phía trên ô nhập, lỗi hiện ngay dưới ô; hover có phản hồi nhỏ (nút nhích 1px, nhấn thu nhỏ nhẹ); hiệu ứng vào trang chạy một lần khi tải, không có hiệu ứng khi cuộn; tắt chuyển động khi hệ điều hành bật “giảm chuyển động”.
 
+## Làm việc với AI agent
+
+- `AGENTS.md`: kiến trúc, quy ước, lệnh và các bước kiểm tra cho mọi agent (Claude Code, Codex, Cursor...).
+- `CLAUDE.md`: import `AGENTS.md` và thêm phần riêng của Claude Code.
+- `.claude/skills/`: `new-module` (tạo module), `pr-context` (ghi context PR), `pre-push-check` (kiểm tra như CI).
+- `.claude/agents/reviewer.md`: subagent review diff theo quy ước trước khi mở PR.
+- `.claude/settings.json`: lệnh được chạy không cần hỏi, chặn đọc `.env`. Thiết lập riêng mỗi máy để ở `.claude/settings.local.json`.
+- `context/prs/`: mỗi PR một file ghi mục tiêu, quyết định và lý do, phương án đã loại. Mẫu ở `context/_template.md`.
+
 ## Lệnh hay dùng
 
 ```bash
