@@ -2,7 +2,7 @@
 
 - **Nhánh**: `feature/salon-foundation`
 - **PR**: chưa mở
-- **Trạng thái**: đang làm
+- **Trạng thái**: chờ review
 
 ## Mục tiêu
 
@@ -42,7 +42,7 @@ Biến admin base thành nền cho sản phẩm đặt lịch spa, salon kèm qu
 ## Kiểm tra
 
 - Test feature mới: `SalonManagementTest`, `BranchManagementTest`, `ServiceManagementTest`, `StaffManagementTest` (quyền, CRUD, cách ly giữa các tiệm, luật nghiệp vụ, module tắt thì 404).
-- Chạy trên GitHub Actions (workflow CI, chạy tay trên nhánh): xem kết quả ở phần dưới khi có.
+- GitHub Actions, workflow CI chạy tay trên nhánh (commit 274fe9f): xanh cả 4 job. Pint, `vp check` (format + lint), `tsc`, PHPStan level 7 đều sạch; test 110 qua, 2 bỏ qua (test đăng ký khi đăng ký tắt) trên PHP 8.3, 8.4, 8.5.
 
 ## Còn dở / việc tiếp theo
 

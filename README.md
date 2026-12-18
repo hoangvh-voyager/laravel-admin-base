@@ -33,7 +33,7 @@ Khung gốc là starter kit React chính thức của Laravel 13, đã thêm ph�
 - **Settings** cho từng người: hồ sơ, mật khẩu, 2FA, passkey, giao diện sáng/tối.
 - **Kiến trúc module bật/tắt được**: Users và Roles là 2 module mẫu trong `modules/`, cùng 3 module tiệm ở trên. Mỗi module tự mang route, migration, permission, menu và trang React của nó.
 - **Service + Repository**: controller mỏng, luật nghiệp vụ nằm ở Service, truy vấn nằm ở Repository.
-- **77 test** (PHPUnit) cho đăng nhập, phân quyền, users, roles và hệ thống module (2 test đăng ký tự bỏ qua khi đăng ký đang tắt).
+- **112 test** (PHPUnit) cho đăng nhập, phân quyền, users, roles, tiệm, dịch vụ, nhân viên và hệ thống module (2 test đăng ký tự bỏ qua khi đăng ký đang tắt).
 
 ### Các luật bảo vệ
 
